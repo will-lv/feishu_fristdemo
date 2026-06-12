@@ -10,8 +10,10 @@ from urllib.parse import urlparse, urlunparse, parse_qsl, urlencode
 from dotenv import load_dotenv
 import requests
 
-# Load environment variables from .env if present
-load_dotenv()
+# Load environment variables from .env in project root (works when run by scheduler)
+repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+dotenv_path = os.path.join(repo_root, '.env')
+load_dotenv(dotenv_path)
 
 
 def make_signature(secret: str):
