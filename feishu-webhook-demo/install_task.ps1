@@ -14,8 +14,9 @@ if (-not (Test-Path $pythonPath)) {
     $pythonPath = $PythonExe
 }
 
-# Use Python executable directly as the scheduled task action
-$action = New-ScheduledTaskAction -Execute $pythonPath -Argument "feishu-webhook-demo\\send_webhook.py"
+# Use Python executable directly as the scheduled task action with absolute script path
+$scriptPath = Join-Path $WorkingDir 'feishu-webhook-demo\send_webhook.py'
+$action = New-ScheduledTaskAction -Execute $pythonPath -Argument "`"$scriptPath`""
 $trigger = New-ScheduledTaskTrigger -Daily -At ([datetime]::ParseExact($AtTime,'HH:mm',$null))
 
 try {
