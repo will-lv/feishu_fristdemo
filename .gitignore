@@ -9,5 +9,7 @@ venv/
 # Environment files
 .env
 
+# Logs
+feishu-webhook-demo/logs/
 # Editor directories
 .vscode/
