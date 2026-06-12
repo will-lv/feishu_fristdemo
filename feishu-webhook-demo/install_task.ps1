@@ -7,14 +7,15 @@ param(
 
 Write-Host "Registering scheduled task '$TaskName' to run daily at $AtTime..."
 
-# Build the command to run inside PowerShell (activate venv then run script)
-$cmd = "Set-Location -Path '$WorkingDir'; if (Test-Path '.venv\\Scripts\\Activate.ps1') { . '.venv\\Scripts\\Activate.ps1' } ; & $PythonExe 'feishu-webhook-demo\\send_webhook.py'"
+$pythonPath = Join-Path $WorkingDir ".venv\Scripts\python.exe"
 
-# Wrap the command for Powershell.exe -Command argument
-$escaped = $cmd -replace "'", "''"
-$arg = "-NoProfile -WindowStyle Hidden -Command \"& { $escaped }\""
+# If virtualenv python doesn't exist, fall back to provided $PythonExe
+if (-not (Test-Path $pythonPath)) {
+    $pythonPath = $PythonExe
+}
 
-$action = New-ScheduledTaskAction -Execute 'Powershell.exe' -Argument $arg
+# Use Python executable directly as the scheduled task action
+$action = New-ScheduledTaskAction -Execute $pythonPath -Argument "feishu-webhook-demo\\send_webhook.py"
 $trigger = New-ScheduledTaskTrigger -Daily -At ([datetime]::ParseExact($AtTime,'HH:mm',$null))
 
 try {
